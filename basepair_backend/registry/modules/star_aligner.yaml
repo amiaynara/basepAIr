@@ -1,0 +1,36 @@
+id: star-aligner
+name: STAR Aligner
+version: "2.7.11"
+tool_name: "STAR 2.7.11a"
+description: "Spliced Transcripts Alignment to a Reference. Designed for RNA-seq data with support for splice junctions, fusion gene detection, and novel transcript discovery."
+category: alignment
+input_formats: [FASTQ]
+output_formats: [BAM]
+docker_image: "biocontainers/star:2.7.11a--h0033a41_0"
+command_template: |
+  STAR \
+    --runThreadN {run_threads_n} \
+    --genomeDir {genome_dir} \
+    --readFilesIn {input_fastq_r1} {input_fastq_r2} \
+    --readFilesCommand zcat \
+    --outSAMtype {out_sam_type} \
+    --outFilterMismatchNmax {out_filter_mismatch_n_max} \
+    --outFileNamePrefix {output_prefix}
+resources:
+  vcpus: 8
+  memory_gb: 32
+  typical_runtime_minutes: 45
+parameters:
+  - name: run_threads_n
+    type: number
+    default: 8
+    description: "Number of threads"
+  - name: out_sam_type
+    type: select
+    default: "BAM SortedByCoordinate"
+    description: "Output SAM type"
+    options: ["BAM SortedByCoordinate", "BAM Unsorted", "SAM"]
+  - name: out_filter_mismatch_n_max
+    type: number
+    default: 10
+    description: "Maximum number of mismatches per read pair"

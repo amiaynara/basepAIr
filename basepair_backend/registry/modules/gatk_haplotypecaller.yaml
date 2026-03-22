@@ -1,0 +1,35 @@
+id: gatk-haplotypecaller
+name: GATK HaplotypeCaller
+version: "4.4.0"
+tool_name: "GATK 4.4.0.0"
+description: "Calls germline SNPs and indels via local de-novo assembly of haplotypes in an active region. Supports single-sample GVCF mode for joint genotyping."
+category: variant-calling
+input_formats: [BAM]
+output_formats: [VCF, GVCF]
+docker_image: "broadinstitute/gatk:4.4.0.0"
+command_template: |
+  gatk HaplotypeCaller \
+    -R {reference_fasta} \
+    -I {input_bam} \
+    -O {output_vcf} \
+    --emit-ref-confidence {emit_ref_confidence} \
+    --min-base-quality-score {min_base_quality_score} \
+    --standard-min-confidence-threshold-for-calling {standard_min_confidence_threshold}
+resources:
+  vcpus: 4
+  memory_gb: 8
+  typical_runtime_minutes: 60
+parameters:
+  - name: emit_ref_confidence
+    type: select
+    default: "GVCF"
+    description: "Reference confidence mode"
+    options: ["NONE", "BP_RESOLUTION", "GVCF"]
+  - name: min_base_quality_score
+    type: number
+    default: 10
+    description: "Minimum base quality score threshold for inclusion"
+  - name: standard_min_confidence_threshold
+    type: number
+    default: 30
+    description: "Phred-scaled confidence threshold for variant calls"

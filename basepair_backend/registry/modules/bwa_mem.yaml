@@ -1,0 +1,34 @@
+id: bwa-mem
+name: BWA-MEM
+version: "0.7.17"
+tool_name: "BWA 0.7.17"
+description: "Burrows-Wheeler Aligner for mapping low-divergent sequences against a large reference genome. Optimized for reads 70bp–1Mbp."
+category: alignment
+input_formats: [FASTQ]
+output_formats: [BAM]
+docker_image: "biocontainers/bwa:0.7.17--hed695b0_7"
+command_template: |
+  bwa mem \
+    -t {threads} \
+    {reference_fasta} \
+    {input_fastq_r1} \
+    {input_fastq_r2} \
+  | samtools sort -@ {threads} -o {output_bam}
+  samtools index {output_bam}
+resources:
+  vcpus: 8
+  memory_gb: 16
+  typical_runtime_minutes: 90
+parameters:
+  - name: threads
+    type: number
+    default: 8
+    description: "Number of parallel threads"
+  - name: mark_shorter_splits
+    type: boolean
+    default: true
+    description: "Mark shorter split hits as secondary (flag 0x100)"
+  - name: min_seed_length
+    type: number
+    default: 19
+    description: "Minimum seed length — matches shorter than this are discarded"

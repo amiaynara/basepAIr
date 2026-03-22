@@ -1,0 +1,27 @@
+id: tumor-somatic-variant
+name: "Tumor Somatic Variant Detection"
+version: "3.1.0"
+description: "Somatic mutation calling pipeline for tumor-normal paired samples. Optimized to distinguish true somatic variants from germline noise and sequencing artifacts."
+genome_references: [hg38]
+input_sample_types: [FASTQ, paired-end, tumor-normal]
+estimated_runtime_minutes: 360
+maintainer: "Oncogenomics Team"
+resources:
+  vcpus: 32
+  memory_gb: 128
+  storage_gb: 1000
+steps:
+  - order: 1
+    module_id: fastqc
+    description: "QC both tumor and normal FASTQ files"
+  - order: 2
+    module_id: bwa-mem
+    description: "Align tumor and normal reads independently"
+    parameter_overrides:
+      threads: 32
+  - order: 3
+    module_id: picard-markduplicates
+    description: "Remove PCR duplicates from both BAMs"
+  - order: 4
+    module_id: gatk-haplotypecaller
+    description: "Somatic variant calling in tumor-normal mode"

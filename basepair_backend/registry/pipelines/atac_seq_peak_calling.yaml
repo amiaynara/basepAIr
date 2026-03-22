@@ -1,0 +1,22 @@
+id: atac-seq-peak-calling
+name: "ATAC-seq Peak Calling"
+version: "1.0.0"
+description: "Chromatin accessibility profiling using ATAC-seq. Identifies open chromatin regions (peaks) associated with active regulatory elements."
+genome_references: [hg38, mm10]
+input_sample_types: [FASTQ, paired-end]
+estimated_runtime_minutes: 90
+maintainer: "Epigenomics Team"
+resources:
+  vcpus: 8
+  memory_gb: 32
+  storage_gb: 150
+steps:
+  - order: 1
+    module_id: fastqc
+    description: "QC raw reads, check for Tn5 insertion site bias"
+  - order: 2
+    module_id: bwa-mem
+    description: "Align to reference, excluding mitochondrial reads"
+  - order: 3
+    module_id: picard-markduplicates
+    description: "Remove PCR duplicates — critical for ATAC-seq accuracy"

@@ -1,0 +1,36 @@
+id: picard-markduplicates
+name: Picard MarkDuplicates
+version: "3.1.1"
+tool_name: "Picard 3.1.1"
+description: "Identifies duplicate reads originating from a single fragment of DNA. PCR duplicates can introduce bias in variant calling and coverage metrics."
+category: qc
+input_formats: [BAM]
+output_formats: [BAM]
+docker_image: "broadinstitute/picard:3.1.1"
+command_template: |
+  java -Xmx{memory_gb}g -jar /usr/picard/picard.jar MarkDuplicates \
+    INPUT={input_bam} \
+    OUTPUT={output_bam} \
+    METRICS_FILE={output_metrics} \
+    REMOVE_DUPLICATES={remove_duplicates} \
+    VALIDATION_STRINGENCY={validation_stringency} \
+    OPTICAL_DUPLICATE_PIXEL_DISTANCE={optical_duplicate_pixel_distance}
+  samtools index {output_bam}
+resources:
+  vcpus: 2
+  memory_gb: 8
+  typical_runtime_minutes: 30
+parameters:
+  - name: remove_duplicates
+    type: boolean
+    default: false
+    description: "Remove duplicates instead of just marking them"
+  - name: validation_stringency
+    type: select
+    default: "STRICT"
+    description: "SAM validation stringency"
+    options: ["STRICT", "LENIENT", "SILENT"]
+  - name: optical_duplicate_pixel_distance
+    type: number
+    default: 100
+    description: "Maximum offset between optical duplicate clusters"

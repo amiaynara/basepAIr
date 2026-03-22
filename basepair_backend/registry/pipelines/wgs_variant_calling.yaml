@@ -1,0 +1,30 @@
+id: wgs-variant-calling
+name: "WGS Variant Calling Flow"
+version: "2.4.0"
+description: "End-to-end whole genome sequencing pipeline for germline variant discovery. Validated for clinical-grade CLIA-ready workflows. Covers QC, alignment, duplicate marking, BQSR, and variant calling."
+genome_references: [hg38, GRCh37]
+input_sample_types: [FASTQ, paired-end]
+estimated_runtime_minutes: 240
+maintainer: "Genomics Core Team"
+resources:
+  vcpus: 16
+  memory_gb: 64
+  storage_gb: 500
+steps:
+  - order: 1
+    module_id: fastqc
+    description: "Quality control of raw reads — adapter content, per-base quality, duplication rate"
+  - order: 2
+    module_id: bwa-mem
+    description: "Align paired-end reads to reference genome (hg38/GRCh37)"
+    parameter_overrides:
+      threads: 16
+  - order: 3
+    module_id: picard-markduplicates
+    description: "Identify and flag PCR/optical duplicates to prevent variant calling bias"
+  - order: 4
+    module_id: gatk-haplotypecaller
+    description: "Local haplotype-based SNP and indel calling in GVCF mode"
+  - order: 5
+    module_id: snpeff
+    description: "Annotate variants with gene context, amino acid changes, and functional impact"

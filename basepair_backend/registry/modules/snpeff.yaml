@@ -1,0 +1,33 @@
+id: snpeff
+name: SnpEff
+version: "5.2"
+tool_name: "SnpEff 5.2"
+description: "Genetic variant annotation and functional effect prediction. Annotates variants with gene names, transcript IDs, amino acid changes, and predicted impact (HIGH/MODERATE/LOW)."
+category: annotation
+input_formats: [VCF]
+output_formats: [VCF]
+docker_image: "biocontainers/snpeff:5.2--hdfd78af_0"
+command_template: |
+  java -Xmx4g -jar /usr/local/share/snpeff-5.2/snpEff.jar \
+    {canon_flag} \
+    {verbose_flag} \
+    {genome_version} \
+    {input_vcf} \
+  > {output_vcf}
+resources:
+  vcpus: 2
+  memory_gb: 4
+  typical_runtime_minutes: 20
+parameters:
+  - name: genome_version
+    type: string
+    default: "hg38"
+    description: "Reference genome version for annotation database"
+  - name: canon
+    type: boolean
+    default: true
+    description: "Only use canonical transcripts"
+  - name: verbose
+    type: boolean
+    default: false
+    description: "Verbose output for debugging"

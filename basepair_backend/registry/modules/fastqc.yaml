@@ -1,0 +1,32 @@
+id: fastqc
+name: FastQC
+version: "0.12.1"
+tool_name: "FastQC 0.12.1"
+description: "Quality control checks on raw sequence data. Reports per-base quality, GC content, adapter contamination, and sequence duplication levels."
+category: qc
+input_formats: [FASTQ, BAM]
+output_formats: [HTML, ZIP]
+docker_image: "biocontainers/fastqc:0.12.1--hdfd78af_0"
+command_template: |
+  fastqc \
+    --threads {threads} \
+    --outdir {output_dir} \
+    {extract_flag} \
+    {input_file}
+resources:
+  vcpus: 4
+  memory_gb: 2
+  typical_runtime_minutes: 15
+parameters:
+  - name: threads
+    type: number
+    default: 4
+    description: "Number of threads"
+  - name: extract
+    type: boolean
+    default: true
+    description: "Extract the output zip file"
+  - name: min_length
+    type: number
+    default: 0
+    description: "Discard reads shorter than this length (0 = no filter)"
